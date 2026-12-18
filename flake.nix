@@ -39,18 +39,17 @@
             '';
           in pkgs.stdenvNoCC.mkDerivation {
             pname = "xberg";
-            version = "1.5.4";
+            version = "1.5.5";
             src = pkgs.fetchurl {
-              url = "https://github.com/xberg-io/xberg/releases/download/v1.5.4/xberg-cli-x86_64-unknown-linux-gnu.tar.gz";
-              hash = "sha256-hsDxPGu76ab6qSa8DgNOf5eTVlkJgonL6vEUFHx6WSE=";
+              url = "https://github.com/xberg-io/xberg/releases/download/v1.5.5/xberg-cli-x86_64-unknown-linux-musl.tar.gz";
+              hash = "sha256-PTdEYuAo6ziaxrnNk/uPRh5TTrvyPa4PyeMEr4iB0co=";
             };
-            sourceRoot = "xberg-cli-x86_64-unknown-linux-gnu";
-            nativeBuildInputs = [ pkgs.autoPatchelfHook pkgs.gnutar pkgs.gzip pkgs.makeWrapper ];
-            buildInputs = [ pkgs.stdenv.cc.cc.lib ];
+            sourceRoot = "xberg-cli-x86_64-unknown-linux-musl";
+            nativeBuildInputs = [ pkgs.gnutar pkgs.gzip pkgs.makeWrapper ];
             installPhase = ''
               runHook preInstall
               mkdir -p $out/libexec/xberg
-              cp -a xberg lib*.so* $out/libexec/xberg/
+              cp -a . $out/libexec/xberg/
               install -Dm644 LICENSE $out/share/licenses/xberg/LICENSE
               install -Dm644 THIRD_PARTY_LICENSES.md $out/share/licenses/xberg/THIRD_PARTY_LICENSES.md
               makeWrapper $out/libexec/xberg/xberg $out/bin/xberg \
