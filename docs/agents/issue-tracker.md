@@ -46,11 +46,11 @@ Seeds graph commands read `.seeds/issues.jsonl` directly:
 
 - **Query prior context**: `mulch prime`, `mulch query --domain <domain>`, or `mulch search "<query>"`.
 - **Record insights / decisions / failures**:
-  `mulch record <domain> "<content>" --type <type> --evidence-seeds <id>`, where the positional content is required for every type (`--description` alone is rejected). Per-type required flags:
-  - `convention`: content only.
-  - `pattern`, `reference`, `guide`: also `--name "..."`.
-  - `failure`: also `--resolution "..."`.
-  - `decision`: also `--title "..." --rationale "..."`.
+  `mulch record <domain> --type <type> --evidence-seeds <id>` with the per-type fields below. Only `convention` also takes positional content (`mulch record <domain> "<content>" --type convention`); `--description` alone is rejected for it.
+  - `convention`: positional content required.
+  - `pattern`, `reference`, `guide`: `--name "..." --description "..."`.
+  - `failure`: `--description "..." --resolution "..."`.
+  - `decision`: `--title "..." --rationale "..."`.
 - **Commit expertise changes**: `mulch sync` validates, stages, and commits `.mulch/`.
 
 ## Pull requests as a triage surface
