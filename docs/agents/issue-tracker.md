@@ -37,7 +37,7 @@ Seeds graph commands read `.seeds/issues.jsonl` directly:
   - `seeds graph --open-only` (or `--json` / `--dot`) — dependency tree of open issues
   - `seeds graph --critical-path` — longest dependency chain
   - `seeds graph --bottlenecks` — high-betweenness blockers holding up downstream work
-- **Plan parallel execution tracks**: `seeds plan --json` — partitions work into independent parallel tracks (ideal before dispatching disjoint Orca workers).
+- **Plan parallel execution tracks**: `seeds tracks --json` — partitions work into independent parallel tracks (ideal before dispatching disjoint Orca workers).
 - **Audit priority vs. topology**: `seeds priority --json` — flags issues whose `P0`–`P4` priority under-weights their blocking impact in the graph.
 - **Validate graph health & metrics**: `seeds insights --json` — checks cycles, density, articulation points, slack, and centrality metrics after decomposing specs into tickets.
 - **Board & history views**: `seeds kanban [--json]` for status columns; `seeds diff [--json]` to compare graph state against a prior git ref.
@@ -46,8 +46,11 @@ Seeds graph commands read `.seeds/issues.jsonl` directly:
 
 - **Query prior context**: `mulch prime`, `mulch query --domain <domain>`, or `mulch search "<query>"`.
 - **Record insights / decisions / failures**:
-  `mulch record <domain> "<content>" --type <convention|pattern|failure|decision|reference|guide> --evidence-seeds <id>`
-  (`pattern`, `reference`, and `guide` also need `--name "..."`; `failure` needs `--resolution "..."`; `decision` needs `--title "..." --rationale "..."`).
+  `mulch record <domain> "<content>" --type <type> --evidence-seeds <id>`, where the positional content is required for every type (`--description` alone is rejected). Per-type required flags:
+  - `convention`: content only.
+  - `pattern`, `reference`, `guide`: also `--name "..."`.
+  - `failure`: also `--resolution "..."`.
+  - `decision`: also `--title "..." --rationale "..."`.
 - **Commit expertise changes**: `mulch sync` validates, stages, and commits `.mulch/`.
 
 ## Pull requests as a triage surface
@@ -69,6 +72,6 @@ Used by `/wayfinder`. The **map** is an epic seed + plan with **child** seeds as
 - **Map**: `seeds create --type epic --labels wayfinder:map --title "..." --description "..."`, paired with `seeds plan create <map-id>` to track child ordering.
 - **Child ticket**: `seeds create --type task --labels wayfinder:<type> --from <map-id> --title "..." --description "..."` (`wayfinder:research` / `wayfinder:prototype` / `wayfinder:grilling` / `wayfinder:task`), adopted into the map plan via `seeds plan adopt <plan-id> <child-id>`.
 - **Blocking**: `seeds dep add <child-id> <blocker-id>` (verify acyclic structure and critical path with `seeds graph --open-only --critical-path` / `seeds insights --json`).
-- **Frontier query**: inspect `seeds plan show <map-id> --json` alongside `seeds ready --label-any wayfinder:research,wayfinder:prototype,wayfinder:grilling,wayfinder:task --json` and `seeds triage --json` (or `seeds plan --json` when fanning out parallel tracks); pick the first open, unblocked, unassigned (`status == "open"` and no `assignee`) child by plan order (breaking ties by `seeds triage` score).
+- **Frontier query**: inspect `seeds plan show <map-id> --json` alongside `seeds ready --label-any wayfinder:research,wayfinder:prototype,wayfinder:grilling,wayfinder:task --json` and `seeds triage --json` (or `seeds tracks --json` when fanning out parallel tracks); pick the first open, unblocked, unassigned (`status == "open"` and no `assignee`) child by plan order (breaking ties by `seeds triage` score).
 - **Claim**: `seeds update <id> --claim --as <agent>`, the session's first write.
 - **Resolve**: append the answer under `## Answer` in the child's description (`seeds update <id> --description "..."`), close with `seeds close <id> --reason "<gist>"`, append a context pointer under `## Decisions so far` on `<map-id>`, and record durable learnings in Mulch (`mulch record <domain> ... --evidence-seeds <id>`).
